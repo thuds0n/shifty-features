@@ -162,8 +162,13 @@ final class PreferencesTests: XCTestCase {
         }, object: chrome)
         XCTAssertEqual(XCTWaiter.wait(for: [newWindow], timeout: 8), .completed,
                        "Chrome did not open a new Incognito window")
-        let incognitoWindow = chrome.windows.containing(.button, identifier: "Incognito").firstMatch
-        XCTAssertTrue(incognitoWindow.exists, "Chrome's test window must be Incognito")
+        let incognitoWindow = chrome.windows.firstMatch
+        XCTAssertTrue(
+            incognitoWindow.title.hasSuffix("(Incognito)")
+                || incognitoWindow.label.hasSuffix("(Incognito)")
+                || incognitoWindow.buttons["Incognito"].waitForExistence(timeout: 8),
+            "Chrome's new frontmost window must be Incognito"
+        )
         addTeardownBlock { @MainActor in
             if incognitoWindow.exists {
                 incognitoWindow.typeKey("w", modifierFlags: [.command, .shift])
